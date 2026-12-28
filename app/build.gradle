@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.ijazfx.usbdetector'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.ijazfx.usbdetector'
+        minSdk 26
+        targetSdk 34
+        versionCode buildNumber
+        versionName "0.1.${buildNumber}"
+    }
+    // CI supplies a fixed key from a secret so updates install in place. Without it, Gradle's
+    // throwaway debug key is used and the old build must be uninstalled first.
+    def sideloadKey = file('sideload.keystore')
+    if (sideloadKey.exists()) {
+        signingConfigs {
+            debug {
+                storeFile sideloadKey
+                storePassword System.getenv('SIDELOAD_PASSWORD')
+                keyAlias 'sideload'
+                keyPassword System.getenv('SIDELOAD_PASSWORD')
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
