@@ -1,4 +1,4 @@
-package com.ijazfx.juicebuddies;
+package com.trigsoft.juicebuddies;
 
 import android.content.Context;
 import android.content.Intent;

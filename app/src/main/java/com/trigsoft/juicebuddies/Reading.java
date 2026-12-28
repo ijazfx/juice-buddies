@@ -1,4 +1,4 @@
-package com.ijazfx.juicebuddies;
+package com.trigsoft.juicebuddies;
 
 import java.util.Locale;
 

@@ -3,10 +3,10 @@ plugins { id 'com.android.application' }
 def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
-    namespace 'com.ijazfx.juicebuddies'
+    namespace 'com.trigsoft.juicebuddies'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.ijazfx.juicebuddies'
+        applicationId 'com.trigsoft.juicebuddies'
         minSdk 26
         targetSdk 36
         versionCode buildNumber

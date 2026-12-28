@@ -1,7 +1,7 @@
 #!/bin/bash
 # Drives the optimized release APK on an emulator. $1 is the Android API level.
 API=$1
-PKG=com.ijazfx.juicebuddies
+PKG=com.trigsoft.juicebuddies
 FAILED=0
 mkdir -p shots
 fail() { echo "RESULT $API FAIL: $*"; FAILED=1; }

@@ -1,4 +1,4 @@
-package com.ijazfx.juicebuddies;
+package com.trigsoft.juicebuddies;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -21,7 +21,7 @@ import android.util.Log;
 public final class WatchService extends Service {
     private static final String CHANNEL = "watch";
     private static final String KEY_STOPPED = "stopped";
-    private static final String ACTION_STOP = "com.ijazfx.juicebuddies.STOP";
+    private static final String ACTION_STOP = "com.trigsoft.juicebuddies.STOP";
 
     private final BroadcastReceiver plugReceiver = new BroadcastReceiver() {
         @Override
