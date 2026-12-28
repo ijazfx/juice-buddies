@@ -38,21 +38,20 @@ public class AdbConnectionTest {
 
     private final List<String> services = Collections.synchronizedList(new ArrayList<>());
     private final Map<String, byte[]> replies = new HashMap<>();
-    private RSAPublicKey trusted;
-    private Pipe device;
+    private volatile RSAPublicKey trusted;
 
     private AdbConnection connect(AdbKey key, Runnable approval) throws Exception {
         PipedInputStream a = new PipedInputStream(1 << 20);
         PipedInputStream b = new PipedInputStream(1 << 20);
         Pipe host = new Pipe(a, new PipedOutputStream(b));
-        device = new Pipe(b, new PipedOutputStream(a));
-        Thread thread = new Thread(this::adbd);
+        Pipe device = new Pipe(b, new PipedOutputStream(a));
+        Thread thread = new Thread(() -> adbd(device));
         thread.setDaemon(true);
         thread.start();
         return AdbConnection.connect(host, key, approval);
     }
 
-    private void adbd() {
+    private void adbd(Pipe device) {
         try {
             assertEquals(AdbMessage.CNXN, AdbMessage.readFrom(device).command);
             byte[] token = new byte[20];
