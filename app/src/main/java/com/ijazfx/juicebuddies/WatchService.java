@@ -9,26 +9,50 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.hardware.usb.UsbManager;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.provider.Settings;
+import android.util.Log;
 
 /** Stays alive to notice a cable, because Android no longer wakes closed apps for that. */
 public final class WatchService extends Service {
     private static final String CHANNEL = "watch";
+    private static final String KEY_STOPPED = "stopped";
     private static final String ACTION_STOP = "com.ijazfx.juicebuddies.STOP";
 
     private final BroadcastReceiver plugReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (!Settings.canDrawOverlays(context)) return;
+            if (!Settings.canDrawOverlays(context) || inCall()) return;
             startActivity(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
     };
 
+    /** Starts watching, unless the user stopped it and has not opened the app since. */
+    static void resume(Context context) {
+        if (!prefs(context).getBoolean(KEY_STOPPED, false)) start(context);
+    }
+
     static void start(Context context) {
-        context.startForegroundService(new Intent(context, WatchService.class));
+        prefs(context).edit().putBoolean(KEY_STOPPED, false).apply();
+        try {
+            context.startForegroundService(new Intent(context, WatchService.class));
+        } catch (RuntimeException e) { // Android refuses this at times, such as in battery saver
+            Log.w("JuiceBuddies", "Cannot watch for a cable right now", e);
+        }
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("watch", MODE_PRIVATE);
+    }
+
+    /** Never cover a phone or video call. */
+    private boolean inCall() {
+        int mode = getSystemService(AudioManager.class).getMode();
+        return mode != AudioManager.MODE_NORMAL;
     }
 
     @Override
@@ -42,8 +66,15 @@ public final class WatchService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(1, notification());
+        try {
+            startForeground(1, notification());
+        } catch (RuntimeException e) { // a restart in the background can be refused; opening the app starts it again
+            Log.w("JuiceBuddies", "Cannot keep watching", e);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            prefs(this).edit().putBoolean(KEY_STOPPED, true).apply();
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
             return START_NOT_STICKY;

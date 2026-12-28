@@ -13,12 +13,18 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.Locale;
@@ -26,12 +32,14 @@ import java.util.Locale;
 /** Hosts the animated page from assets and feeds it a reading every second. */
 public final class MainActivity extends Activity {
     private static final String KEY_ASKED = "asked";
+    private static final long LIT_MILLIS = 3 * 60_000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::update;
     private PowerMeter meter;
     private WebView web;
     private boolean ready;
+    private long litUntil;
     private Insets insets;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"}) // bundled page only, no internet permission
@@ -39,10 +47,17 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         meter = new PowerMeter(this);
-        web = new WebView(this);
+        try {
+            web = new WebView(this);
+        } catch (RuntimeException e) { // WebView is missing, disabled or being updated
+            showMessage();
+            return;
+        }
         web.setBackgroundColor(Color.rgb(0x1D, 0x2B, 0x53));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setTextZoom(100);
+        web.getSettings().setAllowContentAccess(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "Juice");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -51,6 +66,14 @@ public final class MainActivity extends Activity {
                 sendInsets();
                 offerPopup();
                 update();
+            }
+
+            /** Without this, a crash or low-memory kill of the page's process would take the app down. */
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                closePage();
+                recreate();
+                return true;
             }
         });
         setContentView(web);
@@ -61,7 +84,9 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (web == null) return;
         web.onResume();
+        litUntil = SystemClock.elapsedRealtime() + LIT_MILLIS;
         if (Settings.canDrawOverlays(this)) {
             WatchService.start(this);
             if (ready) web.evaluateJavascript("juiceSetup(false)", null);
@@ -72,14 +97,38 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         handler.removeCallbacks(tick);
-        web.onPause();
+        if (web != null) web.onPause();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
-        web.destroy();
+        closePage();
         super.onDestroy();
+    }
+
+    @Override
+    public void onUserInteraction() {
+        litUntil = SystemClock.elapsedRealtime() + LIT_MILLIS;
+    }
+
+    private void closePage() {
+        handler.removeCallbacks(tick);
+        ready = false;
+        if (web == null) return;
+        ((ViewGroup) web.getParent()).removeView(web);
+        web.destroy();
+        web = null;
+    }
+
+    private void showMessage() {
+        TextView message = new TextView(this);
+        message.setText(R.string.webview_missing);
+        message.setTextSize(18);
+        message.setTextColor(Color.WHITE);
+        message.setGravity(Gravity.CENTER);
+        message.setPadding(64, 64, 64, 64);
+        setContentView(message);
     }
 
     /** The scene fills the screen; the page keeps its text and buttons clear of the camera and gesture bar. */
@@ -100,17 +149,19 @@ public final class MainActivity extends Activity {
     private void sendInsets() {
         if (!ready || insets == null) return;
         float density = getResources().getDisplayMetrics().density;
-        web.evaluateJavascript(String.format(Locale.ROOT, "juiceInsets(%.1f,%.1f)",
-                insets.top / density, insets.bottom / density), null);
+        web.evaluateJavascript(String.format(Locale.ROOT, "juiceInsets(%.1f,%.1f,%.1f,%.1f)",
+                insets.top / density, insets.bottom / density, insets.left / density, insets.right / density), null);
     }
 
     private void update() {
         handler.removeCallbacks(tick);
+        if (web == null) return;
         if (ready) {
             Reading reading = meter.read();
             web.evaluateJavascript("juice(" + reading.toJson() + ")", null);
-            // Fine to stay lit while power comes in, but not while it is being drained.
-            if (reading.direction > 0) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            // Stay lit for a while to be watched, then let the screen sleep as usual.
+            boolean watching = reading.direction > 0 && SystemClock.elapsedRealtime() < litUntil;
+            if (watching) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         handler.postDelayed(tick, 1000);
@@ -140,11 +191,6 @@ public final class MainActivity extends Activity {
         public void later() {
             runOnUiThread(() -> getPreferences(MODE_PRIVATE).edit().putBoolean(KEY_ASKED, true).apply());
         }
-
-        @JavascriptInterface
-        public void openUsbSwitch() {
-            runOnUiThread(MainActivity.this::openNotifications);
-        }
     }
 
     @Override
@@ -159,17 +205,6 @@ public final class MainActivity extends Activity {
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "Open Settings > Apps > Special access > Display over other apps",
                     Toast.LENGTH_LONG).show();
-        }
-    }
-
-    /** Only the system may change the power role, so show its USB notification instead. */
-    @SuppressLint({"WrongConstant", "PrivateApi"})
-    private void openNotifications() {
-        try {
-            Object statusBar = getSystemService("statusbar");
-            Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(statusBar);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            Toast.makeText(this, "Swipe down from the top and tap the USB notification", Toast.LENGTH_LONG).show();
         }
     }
 }

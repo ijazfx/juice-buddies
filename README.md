@@ -11,7 +11,7 @@ when the battery is hot and shivers when it is cold.
 **Install:** Releases, newest `juice-buddies.apk`.
 
 **Limits:** current is measured at the battery, not the port. Android does not let apps change the USB power
-direction, so the switch opens the notification shade where the system's USB option lives.
+direction, so the switch explains where the system's own USB option is.
 
 **Signing:** set the secrets `SIDELOAD_KEYSTORE` (base64, alias `sideload`) and `SIDELOAD_PASSWORD` so
 updates install in place. Without them each build has a new key and the old app must be uninstalled first.

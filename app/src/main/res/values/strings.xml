@@ -1,1 +1,3 @@
-<resources><string name="app_name">Juice buddies</string></resources>
+<resources><string name="app_name">Juice buddies</string>
+    <string name="webview_missing">Juice buddies needs Android System WebView. Please turn it on or update it in the Play Store, then open the app again.</string>
+</resources>

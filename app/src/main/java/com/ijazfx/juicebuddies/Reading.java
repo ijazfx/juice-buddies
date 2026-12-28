@@ -29,9 +29,9 @@ final class Reading {
         else direction = usbData ? -1 : 0;
         currentKnown = !Double.isNaN(amps);
         // While plugged in but not charging, the battery current is not coming through the straw.
-        watts = direction == 0 || !currentKnown ? 0 : amps * volts;
+        watts = direction == 0 || !currentKnown ? 0 : Math.min(amps * volts, 400);
         this.volts = volts;
-        this.percent = percent;
+        this.percent = Math.max(0, Math.min(100, percent));
         this.celsius = celsius;
         minutesToFull = msToFull > 0 ? Math.max(1, msToFull / 60_000) : 0;
     }

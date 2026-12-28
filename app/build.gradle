@@ -4,11 +4,11 @@ def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
     namespace 'com.ijazfx.juicebuddies'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.ijazfx.juicebuddies'
         minSdk 26
-        targetSdk 34
+        targetSdk 36
         versionCode buildNumber
         versionName "1.0.${buildNumber}"
     }
@@ -25,6 +25,15 @@ android {
             }
         }
     }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug // the sideload key; Play uploads are signed separately
+        }
+    }
+    lint { warningsAsErrors false; abortOnError true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
