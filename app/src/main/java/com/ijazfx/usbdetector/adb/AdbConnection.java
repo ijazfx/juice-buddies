@@ -110,9 +110,10 @@ public final class AdbConnection implements Closeable {
                         send(AdbMessage.OKAY, localId, remoteId, EMPTY);
                     }
                 } else if (message.command == AdbMessage.CLSE && queue != null) {
-                    queue.add(END);
-                    // remoteId 0 means the open was refused, so there is nothing to close
+                    // Acknowledge before waking the caller, so its next OPEN can't overtake this.
+                    // remoteId 0 means the open was refused, so there is nothing to close.
                     if (remoteId != 0) send(AdbMessage.CLSE, localId, remoteId, EMPTY);
+                    queue.add(END);
                 }
             }
         } catch (IOException e) {
