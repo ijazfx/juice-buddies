@@ -1,3 +1,7 @@
 <resources>
-    <style name="AppTheme" parent="android:Theme.DeviceDefault" />
+    <color name="sleep">#1D2B53</color>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/sleep</item>
+        <item name="android:navigationBarColor">@color/sleep</item>
+    </style>
 </resources>

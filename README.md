@@ -1,15 +1,18 @@
-# USB Controller
+# Juice buddies
 
-Android app (Java, no dependencies) that detects USB plug-in/unplug and, when the other device is
-Android, lists its apps, shows which are running, and controls them over ADB. Nothing is installed on the target.
+An Android charging screen. Your phone is a jar creature sharing one straw with whatever is plugged in:
+juice flows in when charging and out when another device drains it, faster with more watts.
 
-- `adb/`: ADB protocol client, plain Java, unit tested
-- `usb/`: USB host detection and transport
-- `ui/`: device list, app list, live screen
+- `app/src/main/assets/index.html`: the whole interface (canvas animation). Opened in a browser it runs a demo.
+- `Reading`, `PowerMeter`: battery and USB state to source, direction and watts. No permission needed.
+- `WatchService`: notices a cable and opens the screen, once "Display over other apps" is on.
 
-**Install:** every push to `main` publishes an APK under Releases.
+**Install:** Releases, newest `juice-buddies.apk`.
 
-**Target device:** enable Developer options > USB debugging, connect by USB-C/OTG, tap Allow.
+**Limits:** current is measured at the battery, not the port. Android does not let apps change the USB power
+direction, so the switch opens the notification shade where the system's USB option lives.
 
 **Signing:** set the secrets `SIDELOAD_KEYSTORE` (base64, alias `sideload`) and `SIDELOAD_PASSWORD` so
 updates install in place. Without them each build has a new key and the old app must be uninstalled first.
+
+Fonts: Bagel Fat One and Figtree, both SIL Open Font License 1.1.
