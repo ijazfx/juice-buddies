@@ -28,8 +28,9 @@ h1{font:400 17px/1.3 Bagel,sans-serif;margin:0}
 #temp b{font:400 27px/1 Bagel,sans-serif;display:block}#temp i{font-style:normal;font-size:15px}
 #temp svg{width:22px;height:52px}#merc{transition:y .6s,height .6s,fill .6s}
 footer{position:fixed;left:16px;right:16px;bottom:calc(14px + var(--b));max-width:460px;margin:auto;display:grid;gap:10px}
-#lever{position:relative;height:72px;border:0;border-radius:36px;background:var(--ink);padding:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;color:#fff;font:400 20px/1 Bagel,sans-serif;cursor:pointer;touch-action:none;width:100%}
-#lever span{position:relative;z-index:1;pointer-events:none;transition:color .3s}
+#lever{position:relative;height:72px;border:0;border-radius:36px;background:var(--ink);padding:0;display:block;color:#fff;font:400 20px/1 Bagel,sans-serif;cursor:pointer;touch-action:none;width:100%}
+#lever span{position:absolute;top:0;width:50%;line-height:72px;text-align:center;z-index:1;pointer-events:none;transition:color .3s}
+#lever .a{left:0}#lever .b{left:50%}
 #knob{position:absolute!important;z-index:0!important;left:6px;top:6px;bottom:6px;width:calc(50% - 6px);border-radius:30px;background:var(--juice);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
 #lever[aria-checked=true] #knob{transform:translateX(100%)}
 #lever[aria-checked=false] .a,#lever[aria-checked=true] .b{color:var(--ink)}
@@ -54,7 +55,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .card button+button{background:var(--ink);color:#fff}
 @media (max-width:350px){#watts{font-size:46px}#temp{top:22px}#line{font-size:14px;margin-top:12px}}
 @media (orientation:landscape) and (max-height:560px){
- header,footer,.card#ask,.card#setup{left:calc(20px + var(--l));right:auto;width:min(44vw,420px);margin:0}
+ header,footer,.card#ask,.card#setup{left:calc(20px + var(--l));right:auto;width:44vw;max-width:420px;margin:0}
  #line{font-size:15px}.card h2{font-size:20px}.card p{font-size:15px;line-height:1.3;margin-bottom:10px}.card#setup,.card#ask{padding:16px;border-radius:24px}
 }
 </style>
@@ -64,7 +65,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="demo"><p>Preview with made-up readings. Try them all:</p><button id="d1" data-s="charger">Charger</button><button id="d2" data-s="phone">Phone</button><button id="d3" data-s="none">Unplug</button><button id="d4" data-t="46">Hot</button><button id="d5" data-t="4">Cold</button></div>
 </footer>
 <section id="ask" class="card" aria-labelledby="askh"><h2 id="askh">Android holds this switch</h2><p id="askp"></p><div><button id="no">Never mind</button><button id="go">Show me</button></div></section>
-<section id="setup" class="card" aria-labelledby="seth"><h2 id="seth">Want me to pop up when you plug in?</h2><p>Turn on "Display over other apps" for Juice buddies. If it is greyed out, open App info, tap the three dots and choose Allow restricted settings.</p><div><button id="later">Not now</button><button id="allow">Turn it on</button></div></section>
+<section id="setup" class="card" aria-labelledby="seth"><h2 id="seth">Want me to pop up when you plug in?</h2><p>Turn on "Display over other apps" for Juice buddies. <span id="sideload">If it is greyed out, open App info, tap the three dots and choose Allow restricted settings.</span></p><div><button id="later">Not now</button><button id="allow">Turn it on</button></div></section>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('stage'),g=cv.getContext('2d'),B=document.body,TAU=Math.PI*2;
@@ -97,7 +98,7 @@ function heat(){const T=S.t,k=T>0||T<0,e=Math.max(0,Math.min(1,T/50)),c=T>=45?'#
  $('bulb').setAttribute('fill',c);const m=$('merc');m.setAttribute('fill',c);m.setAttribute('height',9+e*25);m.setAttribute('y',32-e*25+2)}
 function text(){if(nope>0)return;const h=S.mins>=60?Math.floor(S.mins/60)+' h '+Math.round(S.mins%60)+' min':Math.round(S.mins)+' min';
  $('state').textContent=S.src==='none'?'Fast asleep, nothing plugged in':S.dir>0?(S.pct>=100?'Full to the brim':S.src==='charger'?'Guzzling from the charger':'Sipping from the other device'):S.dir<0?'Being slurped by the other device':S.t>=45?'Plugged in, cooling down first':'Plugged in, but taking a break';
- $('line').textContent=S.src==='none'?Math.round(S.pct)+'% in the tank':S.known===false?Math.round(S.pct)+'%, this phone hides its current':S.v.toFixed(2)+' V, '+(S.w/S.v).toFixed(2)+' A '+(S.dir<0?'leaving':'at')+' the battery'+(S.dir>0&&S.pct<100&&S.mins>0?', full in '+h:'')}
+ $('line').textContent=S.src==='none'?Math.round(S.pct)+'% in the tank':S.known===false?'This phone keeps its watts secret':S.v.toFixed(2)+' V, '+(S.w/S.v).toFixed(2)+' A '+(S.dir<0?'leaving':'at')+' the battery'+(S.dir>0&&S.pct<100&&S.mins>0?', full in '+h:'')}
 function pop(x,y,s,c,big){pops.push({x,y,s,c,a:0,big,vx:(Math.random()-.5)*40,r:(Math.random()-.5)*.5})}
 
 // ---- drawing helpers
@@ -201,7 +202,7 @@ function frame(now){if(!still.matches&&now-last<(S.src==='none'&&!puffs.length&&
  if(pal.y.x>-.98)drawPal(L,f);drawMe(L,f);drawTube(f);
  if(S.src!=='none'&&cur.on>.5)for(const s of[-1,1])if(me['h'+s])ell(me['h'+s][0],me['h'+s][1],13*u,12*u,C.cream),g.lineWidth=5*u,g.strokeStyle=C.ink,g.stroke();
  for(const p of pops){const s=Math.min(1,p.a*7)*(p.big?52:p.s==='z'?26+p.a*20:25)*u;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(1-p.a)*2.4);g.font=`400 ${Math.max(1,s)}px Bagel`;g.textAlign='center';g.lineWidth=8*u;g.lineJoin='round';g.strokeStyle=C.ink;if(p.s!=='z')g.strokeText(p.s,0,0);g.fillStyle=p.c;g.fillText(p.s,0,0);g.restore()}
- const wt=(S.dir<0?'-':'')+cur.w.toFixed(1)+' W';if(wt!==watt)$('watts').textContent=watt=wt;
+ const wt=S.known===false&&S.src!=='none'?Math.round(S.pct)+'%':(S.dir<0&&cur.w>.05?'-':'')+cur.w.toFixed(1)+' W';if(wt!==watt)$('watts').textContent=watt=wt;
  if(!still.matches)requestAnimationFrame(frame)}
 
 // ---- poking
@@ -222,7 +223,7 @@ $('go').onclick=()=>{$('ask').classList.remove('on');demo('phone',want)};
 if(app){$('go').remove();$('no').textContent='Got it';$('no').parentNode.style.gridTemplateColumns='1fr'}else $('go').textContent='Pretend I did';
 
 // ---- made-up readings for the preview; the app calls juice() with real ones
-window.juiceSetup=on=>$('setup').classList.toggle('on',on);$('later').onclick=()=>{juiceSetup(false);app&&app.later()};$('allow').onclick=()=>{juiceSetup(false);app&&app.allowPopup()};
+window.juiceSetup=(on,store)=>{$('sideload').style.display=store?'none':'';$('setup').classList.toggle('on',on)};$('later').onclick=()=>{juiceSetup(false);app&&app.later()};$('allow').onclick=()=>{juiceSetup(false);app&&app.allowPopup()};
 window.juiceInsets=(a,b,l=0,q=0)=>{it=a;ib=b;ir=q;const y=document.documentElement.style;y.setProperty('--t',a+'px');y.setProperty('--b',b+'px');y.setProperty('--l',l+'px');size()};
 window.juice=n=>{if(n.dir&&n.dir!==S.dir)$('ask').classList.remove('on');set(n)};
 function demo(src,dir=1){pal.was=src==='none'?S.src:src;set(src==='none'?{src,dir:0,w:0}:src==='charger'?{src,dir:1,w:27,v:4.21}:{src,dir,w:4.6,v:dir>0?4.05:3.86})}

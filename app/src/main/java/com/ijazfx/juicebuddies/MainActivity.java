@@ -170,7 +170,8 @@ public final class MainActivity extends Activity {
     private void offerPopup() {
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         if (!Settings.canDrawOverlays(this) && !prefs.getBoolean(KEY_ASKED, false)) {
-            web.evaluateJavascript("juiceSetup(true)", null);
+            boolean fromStore = "com.android.vending".equals(getPackageManager().getInstallerPackageName(getPackageName()));
+            web.evaluateJavascript("juiceSetup(true," + fromStore + ")", null);
         }
     }
 
