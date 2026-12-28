@@ -47,6 +47,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+      - name: Print thumbnails to the log
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob('shots/*.png')):
+              im = Image.open(f).convert('RGB'); im.thumbnail((420, 940))
+              b = io.BytesIO(); im.save(b, 'JPEG', quality=70)
+              print('THUMB', f, base64.b64encode(b.getvalue()).decode())
+          PY
 
   release:
     needs: smoke
