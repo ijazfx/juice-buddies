@@ -25,4 +25,9 @@ adb emu power ac on
 adb emu power status charging
 shot 3-popped-up 8
 front | grep $PKG
+adb shell dumpsys battery set temp 460
+shot 4-hot
+adb shell dumpsys battery set temp 40
+shot 5-cold
+adb shell dumpsys battery reset
 if adb logcat -d | grep -E "FATAL EXCEPTION|chromium.*(Uncaught|SyntaxError)"; then exit 1; fi

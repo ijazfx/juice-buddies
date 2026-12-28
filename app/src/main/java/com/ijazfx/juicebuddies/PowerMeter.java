@@ -44,7 +44,8 @@ final class PowerMeter {
         }
         long msToFull = Build.VERSION.SDK_INT >= 28 ? battery.computeChargeTimeRemaining() : -1;
         return new Reading(plugged, usbDevicePresent(), status,
-                Reading.toAmps(raw, microamps), volts, percent, msToFull);
+                Reading.toAmps(raw, microamps), volts, percent, msToFull,
+                state.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0); // tenths of a degree
     }
 
     /** True for a device plugged into us, or a phone or computer that we are plugged into. */

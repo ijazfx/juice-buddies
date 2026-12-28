@@ -15,13 +15,15 @@ final class Reading {
     final double percent;
     final long minutesToFull; // 0 when unknown
     final boolean currentKnown;
+    final double celsius;       // 0 when unknown
 
     /**
      * @param plugged  power is coming in (BatteryManager.EXTRA_PLUGGED is not 0)
      * @param usbData  something is talking to us over USB, so it is a device and not a plain charger
      * @param amps     size of the battery current, or NaN when the phone does not report it
      */
-    Reading(boolean plugged, boolean usbData, int status, double amps, double volts, double percent, long msToFull) {
+    Reading(boolean plugged, boolean usbData, int status, double amps, double volts, double percent, long msToFull,
+            double celsius) {
         source = usbData ? "phone" : plugged ? "charger" : "none";
         if (plugged) direction = status == CHARGING || status == FULL ? 1 : 0;
         else direction = usbData ? -1 : 0;
@@ -30,13 +32,14 @@ final class Reading {
         watts = direction == 0 || !currentKnown ? 0 : amps * volts;
         this.volts = volts;
         this.percent = percent;
+        this.celsius = celsius;
         minutesToFull = msToFull > 0 ? Math.max(1, msToFull / 60_000) : 0;
     }
 
     String toJson() {
         return String.format(Locale.ROOT,
-                "{src:'%s',dir:%d,w:%.2f,v:%.2f,pct:%.1f,mins:%d,known:%b}",
-                source, direction, watts, volts, percent, minutesToFull, currentKnown);
+                "{src:'%s',dir:%d,w:%.2f,v:%.2f,pct:%.1f,mins:%d,t:%.1f,known:%b}",
+                source, direction, watts, volts, percent, minutesToFull, celsius, currentKnown);
     }
 
     /**

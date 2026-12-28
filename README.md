@@ -1,7 +1,8 @@
 # Juice buddies
 
 An Android charging screen. Your phone is a jar creature sharing one straw with whatever is plugged in:
-juice flows in when charging and out when another device drains it, faster with more watts.
+juice flows in when charging and out when another device drains it, faster with more watts. It fans itself
+when the battery is hot and shivers when it is cold.
 
 - `app/src/main/assets/index.html`: the whole interface (canvas animation). Opened in a browser it runs a demo.
 - `Reading`, `PowerMeter`: battery and USB state to source, direction and watts. No permission needed.
