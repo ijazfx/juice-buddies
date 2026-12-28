@@ -14,6 +14,6 @@ when the battery is hot and shivers when it is cold.
 direction, so the switch explains where the system's own USB option is.
 
 **Signing:** set the secrets `SIDELOAD_KEYSTORE` (base64, alias `sideload`) and `SIDELOAD_PASSWORD` so
-updates install in place. Without them each build has a new key and the old app must be uninstalled first.
+updates install in place and each release also carries `juice-buddies-play.aab` for Google Play. Without them each build has a new key and the old app must be uninstalled first.
 
 Fonts: Bagel Fat One and Figtree, both SIL Open Font License 1.1.

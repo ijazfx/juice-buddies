@@ -79,7 +79,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - run: mv usb-controller.apk juice-buddies.apk
+      # Google Play accepts only a bundle signed with our own key, so attach it once that key is configured.
+      - uses: actions/download-artifact@v4
+        with: { name: play-bundle }
+      - env: { KEYSTORE: '${{ secrets.SIDELOAD_KEYSTORE }}' }
+        run: if [ -n "$KEYSTORE" ]; then mv app-release.aab juice-buddies-play.aab; else rm app-release.aab; fi
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: >
-          gh release create "juice-${{ github.run_number }}" juice-buddies.apk
+          gh release create "juice-${{ github.run_number }}" juice-buddies*
           --target "$GITHUB_SHA" --title "Juice buddies ${{ github.run_number }}" --notes "Open juice-buddies.apk on your phone to install."
