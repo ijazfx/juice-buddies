@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private boolean ready;
     private long litUntil;
-    private Insets insets;
+    private String insetScript;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"}) // bundled page only, no internet permission
     @Override
@@ -140,17 +140,17 @@ public final class MainActivity extends Activity {
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarContrastEnforced(false);
         web.setOnApplyWindowInsetsListener((view, windowInsets) -> {
-            insets = windowInsets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets insets = windowInsets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            float density = getResources().getDisplayMetrics().density;
+            insetScript = String.format(Locale.ROOT, "juiceInsets(%.1f,%.1f,%.1f,%.1f)", insets.top / density,
+                    insets.bottom / density, insets.left / density, insets.right / density);
             sendInsets();
             return WindowInsets.CONSUMED;
         });
     }
 
     private void sendInsets() {
-        if (!ready || insets == null) return;
-        float density = getResources().getDisplayMetrics().density;
-        web.evaluateJavascript(String.format(Locale.ROOT, "juiceInsets(%.1f,%.1f,%.1f,%.1f)",
-                insets.top / density, insets.bottom / density, insets.left / density, insets.right / density), null);
+        if (ready && insetScript != null) web.evaluateJavascript(insetScript, null);
     }
 
     private void update() {

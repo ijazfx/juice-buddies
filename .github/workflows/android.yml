@@ -18,7 +18,7 @@ jobs:
       - name: Restore signing key, if configured
         env: { KEYSTORE: '${{ secrets.SIDELOAD_KEYSTORE }}' }
         run: if [ -n "$KEYSTORE" ]; then echo "$KEYSTORE" | base64 -d > app/sideload.keystore; fi
-      - run: gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease bundleRelease
+      - run: gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease --continue bundleRelease
         env: { SIDELOAD_PASSWORD: '${{ secrets.SIDELOAD_PASSWORD }}' }
       - run: cp app/build/outputs/apk/release/app-release.apk usb-controller.apk
       - uses: actions/upload-artifact@v4
