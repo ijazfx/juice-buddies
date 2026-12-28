@@ -7,17 +7,21 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
+import java.util.Locale;
 
 /** Hosts the animated page from assets and feeds it a reading every second. */
 public final class MainActivity extends Activity {
@@ -28,6 +32,7 @@ public final class MainActivity extends Activity {
     private PowerMeter meter;
     private WebView web;
     private boolean ready;
+    private Insets insets;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"}) // bundled page only, no internet permission
     @Override
@@ -43,11 +48,13 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 ready = true;
+                sendInsets();
                 offerPopup();
                 update();
             }
         });
         setContentView(web);
+        drawEdgeToEdge();
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -73,6 +80,28 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
+    }
+
+    /** The scene fills the screen; the page keeps its text and buttons clear of the camera and gesture bar. */
+    private void drawEdgeToEdge() {
+        if (Build.VERSION.SDK_INT < 30) return;
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        getWindow().setAttributes(params);
+        getWindow().setDecorFitsSystemWindows(false);
+        getWindow().setNavigationBarContrastEnforced(false);
+        web.setOnApplyWindowInsetsListener((view, windowInsets) -> {
+            insets = windowInsets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            sendInsets();
+            return WindowInsets.CONSUMED;
+        });
+    }
+
+    private void sendInsets() {
+        if (!ready || insets == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        web.evaluateJavascript(String.format(Locale.ROOT, "juiceInsets(%.1f,%.1f)",
+                insets.top / density, insets.bottom / density), null);
     }
 
     private void update() {

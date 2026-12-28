@@ -7,6 +7,7 @@ shot() { sleep "${2:-6}"; adb exec-out screencap -p > "shots/$1.png"; }
 front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' ; }
 adb emu power ac off
 adb emu power status discharging
+adb emu power capacity 60
 adb install -r usb-controller.apk
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
