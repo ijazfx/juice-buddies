@@ -35,9 +35,11 @@ import java.util.Locale;
 public final class MainActivity extends Activity implements TipListener {
     private static final String KEY_ASKED = "asked";
     private static final long LIT_MILLIS = 3 * 60_000;
+    private static final long TIPS_DELAY_MILLIS = 1500;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::update;
+    private final Runnable openTips = this::openTips;
     private PowerMeter meter;
     private WebView web;
     private TipJar tips;
@@ -69,8 +71,8 @@ public final class MainActivity extends Activity implements TipListener {
                 ready = true;
                 sendInsets();
                 offerPopup();
-                showTip();
                 update();
+                handler.postDelayed(openTips, TIPS_DELAY_MILLIS);
             }
 
             /** Without this, a crash or low-memory kill of the page's process would take the app down. */
@@ -82,7 +84,6 @@ public final class MainActivity extends Activity implements TipListener {
             }
         });
         setContentView(web);
-        tips = new TipJar(this, this);
         drawEdgeToEdge();
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -92,7 +93,7 @@ public final class MainActivity extends Activity implements TipListener {
         super.onResume();
         if (web == null) return;
         web.onResume();
-        tips.refresh();
+        if (tips != null) tips.refresh();
         litUntil = SystemClock.elapsedRealtime() + LIT_MILLIS;
         if (Settings.canDrawOverlays(this)) {
             WatchService.start(this);
@@ -140,8 +141,14 @@ public final class MainActivity extends Activity implements TipListener {
         if (ready && tipPrice != null) web.evaluateJavascript("juiceTip(" + JSONObject.quote(tipPrice) + ")", null);
     }
 
+    /** Contacts the store only once the screen is up, so that it never slows the opening. */
+    private void openTips() {
+        if (tips == null && web != null) tips = new TipJar(this, this);
+    }
+
     private void closePage() {
         handler.removeCallbacks(tick);
+        handler.removeCallbacks(openTips);
         ready = false;
         if (web == null) return;
         ((ViewGroup) web.getParent()).removeView(web);
@@ -218,7 +225,9 @@ public final class MainActivity extends Activity implements TipListener {
 
         @JavascriptInterface
         public void tip() {
-            runOnUiThread(() -> tips.tip());
+            runOnUiThread(() -> {
+                if (tips != null) tips.tip();
+            });
         }
 
         @JavascriptInterface

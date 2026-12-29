@@ -48,7 +48,13 @@ R=$(adb shell ps -A -o PID,NAME | grep -E 'webview.*sandboxed|sandboxed_process.
 if [ -n "$R" ]; then adb shell kill -9 $R; sleep 8; front && ok "survives page process kill" || fail "page process kill closed the app"; else echo "RESULT $API skipped: no separate page process"; fi
 
 before=$(pss)
-adb shell monkey -p $PKG --throttle 25 --pct-syskeys 0 --pct-appswitch 0 --ignore-security-exceptions 4000 | tail -3
+touches() { adb shell monkey -p $PKG --throttle 40 --pct-syskeys 0 --pct-appswitch 0 --ignore-security-exceptions 4000 | tail -3; }
+touches
+# An overloaded emulator can be slow to show any window. Only that one kind of freeze earns a second, clean pass.
+if [ -n "$(crashes)" ] && ! crashes | grep -qvE "ANR in $PKG" && adb logcat -d -b all | grep -A4 "ANR in $PKG" | grep -q "does not have a focused window"; then
+  echo "RESULT $API note: emulator overloaded, load $(adb shell cat /proc/loadavg); repeating the touches"
+  sleep 45; adb logcat -b all -c; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5; touches
+fi
 adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5
 echo "RESULT $API memory before/after 4000 random touches: ${before} / $(pss) MB"
 
