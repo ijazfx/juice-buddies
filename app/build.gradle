@@ -25,6 +25,12 @@ android {
             }
         }
     }
+    // play: Google Play, with tips. open: every other place, where Google's billing does not work.
+    flavorDimensions 'store'
+    productFlavors {
+        play { dimension 'store' }
+        open { dimension 'store' }
+    }
     buildTypes {
         release {
             minifyEnabled true
@@ -40,4 +46,7 @@ android {
     }
 }
 
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    playImplementation 'com.android.billingclient:billing:9.2.1'
+    testImplementation 'junit:junit:4.13.2'
+}

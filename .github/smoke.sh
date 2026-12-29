@@ -1,5 +1,5 @@
 #!/bin/bash
-# Drives the optimized release APK on an emulator. $1 is the Android API level.
+# Drives an optimized release APK on an emulator. $1 is the Android API level, $2 the store version.
 API=$1
 PKG=com.trigsoft.juicebuddies
 FAILED=0
@@ -14,7 +14,7 @@ unplug() { adb emu power ac off; adb emu power status discharging; }
 plug() { adb emu power ac on; adb emu power status charging; }
 
 unplug; adb emu power capacity 60
-adb install -r usb-controller.apk || exit 1
+adb install -r $2.apk || exit 1
 adb logcat -b all -c
 adb shell am start -W -n $PKG/.MainActivity | grep -E "Status|TotalTime"
 shot 1-first-run 10

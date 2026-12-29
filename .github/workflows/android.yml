@@ -1,6 +1,7 @@
 name: Build APK
 on:
   push:
+    paths-ignore: ["**.md", ".github/play*", ".github/workflows/play.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,14 +19,17 @@ jobs:
       - name: Restore signing key, if configured
         env: { KEYSTORE: '${{ secrets.SIDELOAD_KEYSTORE }}' }
         run: if [ -n "$KEYSTORE" ]; then echo "$KEYSTORE" | base64 -d > app/sideload.keystore; fi
-      - run: gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease --continue bundleRelease
+      - run: gradle --no-daemon testPlayReleaseUnitTest lintPlayRelease lintOpenRelease assembleRelease bundlePlayRelease
         env: { SIDELOAD_PASSWORD: '${{ secrets.SIDELOAD_PASSWORD }}' }
-      - run: cp app/build/outputs/apk/release/app-release.apk usb-controller.apk
+      - run: cp app/build/outputs/apk/play/release/app-play-release.apk play.apk && cp app/build/outputs/apk/open/release/app-open-release.apk open.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: usb-controller.apk }
-      - run: ls -l usb-controller.apk app/build/outputs/bundle/release/
+        with: { name: apk, path: '*.apk' }
+      - run: |
+          ls -l *.apk app/build/outputs/bundle/playRelease/
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)aapt2
+          for f in play open; do echo "PERMS $f: $($AAPT dump permissions $f.apk | grep uses-permission | sed "s/.*name='//;s/'.*//" | tr '\n' ' ')"; done
       - uses: actions/upload-artifact@v4
-        with: { name: play-bundle, path: app/build/outputs/bundle/release/app-release.aab }
+        with: { name: play-bundle, path: app/build/outputs/bundle/playRelease/app-play-release.aab }
 
   smoke:
     needs: build
@@ -35,9 +39,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 26, arch: x86 }
-          - { api: 34, arch: x86_64 }
-          - { api: 36, arch: x86_64 }
+          - { api: 26, arch: x86, store: play }
+          - { api: 34, arch: x86_64, store: play }
+          - { api: 35, arch: x86_64, store: open }
+          - { api: 36, arch: x86_64, store: play }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -53,7 +58,7 @@ jobs:
           arch: ${{ matrix.arch }}
           profile: pixel_6
           disable-animations: false
-          script: .github/smoke.sh ${{ matrix.api }}
+          script: .github/smoke.sh ${{ matrix.api }} ${{ matrix.store }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.api }}', path: shots }
@@ -78,12 +83,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: apk }
-      - run: mv usb-controller.apk juice-buddies.apk
+      - run: mv open.apk juice-buddies.apk && rm play.apk
       # Google Play accepts only a bundle signed with our own key, so attach it once that key is configured.
       - uses: actions/download-artifact@v4
         with: { name: play-bundle }
       - env: { KEYSTORE: '${{ secrets.SIDELOAD_KEYSTORE }}' }
-        run: if [ -n "$KEYSTORE" ]; then mv app-release.aab juice-buddies-play.aab; else rm app-release.aab; fi
+        run: if [ -n "$KEYSTORE" ]; then mv app-play-release.aab juice-buddies-play.aab; else rm app-play-release.aab; fi
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: >
           gh release create "juice-${{ github.run_number }}" juice-buddies*

@@ -27,10 +27,12 @@ import android.webkit.WebViewClient;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.util.Locale;
 
 /** Hosts the animated page from assets and feeds it a reading every second. */
-public final class MainActivity extends Activity {
+public final class MainActivity extends Activity implements TipListener {
     private static final String KEY_ASKED = "asked";
     private static final long LIT_MILLIS = 3 * 60_000;
 
@@ -38,6 +40,8 @@ public final class MainActivity extends Activity {
     private final Runnable tick = this::update;
     private PowerMeter meter;
     private WebView web;
+    private TipJar tips;
+    private String tipPrice;
     private boolean ready;
     private long litUntil;
     private String insetScript;
@@ -65,6 +69,7 @@ public final class MainActivity extends Activity {
                 ready = true;
                 sendInsets();
                 offerPopup();
+                showTip();
                 update();
             }
 
@@ -77,6 +82,7 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(web);
+        tips = new TipJar(this, this);
         drawEdgeToEdge();
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -86,6 +92,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         if (web == null) return;
         web.onResume();
+        tips.refresh();
         litUntil = SystemClock.elapsedRealtime() + LIT_MILLIS;
         if (Settings.canDrawOverlays(this)) {
             WatchService.start(this);
@@ -104,12 +111,33 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         closePage();
+        if (tips != null) tips.close();
         super.onDestroy();
     }
 
     @Override
     public void onUserInteraction() {
         litUntil = SystemClock.elapsedRealtime() + LIT_MILLIS;
+    }
+
+    @Override
+    public void onTipReady(String price) {
+        tipPrice = price;
+        showTip();
+    }
+
+    @Override
+    public void onTipped() {
+        if (ready) web.evaluateJavascript("juiceThanks()", null);
+    }
+
+    @Override
+    public void onTipPending() {
+        Toast.makeText(this, R.string.tip_pending, Toast.LENGTH_LONG).show();
+    }
+
+    private void showTip() {
+        if (ready && tipPrice != null) web.evaluateJavascript("juiceTip(" + JSONObject.quote(tipPrice) + ")", null);
     }
 
     private void closePage() {
@@ -186,6 +214,11 @@ public final class MainActivity extends Activity {
                     openOverlaySettings();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void tip() {
+            runOnUiThread(() -> tips.tip());
         }
 
         @JavascriptInterface
