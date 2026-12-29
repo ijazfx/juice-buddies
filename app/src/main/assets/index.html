@@ -102,7 +102,8 @@ function heat(){const T=S.t,k=T>0||T<0,e=Math.max(0,Math.min(1,T/50)),c=T>=45?'#
 function text(){if(nope>0)return;const h=S.mins>=60?Math.floor(S.mins/60)+' h '+Math.round(S.mins%60)+' min':Math.round(S.mins)+' min';
  $('state').textContent=S.src==='none'?'Fast asleep, nothing plugged in':S.dir>0?(S.pct>=100?'Full to the brim':S.src==='charger'?'Guzzling from the charger':'Sipping from the other device'):S.dir<0?'Being slurped by the other device':S.t>=45?'Plugged in, cooling down first':'Plugged in, but taking a break';
  $('line').textContent=S.src==='none'?Math.round(S.pct)+'% in the tank':S.known===false?'This phone keeps its watts secret':S.v.toFixed(2)+' V, '+(S.w/S.v).toFixed(2)+' A '+(S.dir<0?'leaving':'at')+' the battery'+(S.dir>0&&S.pct<100&&S.mins>0?', full in '+h:'')}
-function thanks(word){me.joy=5;me.sq.kick(15);me.wave.kick(12);const L=place();pop(L.m.x,L.m.y-150*u,word||'THANK YOU!',C.juice,1);pops[pops.length-1].r=-.06;
+function thanks(word){me.joy=5;me.sq.kick(15);me.wave.kick(12);const L=place();pop(L.m.x,L.m.y-150*u,word||'THANK YOU!',C.juice,1);pops[pops.length-1].r=-.06;pops[pops.length-1].vx=0;
+ if(word){pop(L.m.x,L.m.y-108*u,'thanks for your tip!','#fff',1);const n=pops[pops.length-1];n.r=-.06;n.vx=0;n.z=30}
  for(let i=0;i<14;i++)pops.push({x:L.m.x+(Math.random()-.5)*190*u,y:L.m.y+(Math.random()-.5)*150*u,s:'heart',c:i%3?'#ff5d7a':'#ffb3c1',a:-i*.07,big:0,vx:(Math.random()-.5)*70,r:(Math.random()-.5)*.7});if(still.matches)frame(0)}
 function pop(x,y,s,c,big){pops.push({x,y,s,c,a:0,big,vx:(Math.random()-.5)*40,r:(Math.random()-.5)*.5})}
 
@@ -206,7 +207,7 @@ function frame(now){if(!still.matches&&now-last<(S.src==='none'&&!puffs.length&&
  for(const p of puffs){g.globalAlpha=(1-p.a)*.6;ell(p.x,p.y,p.r*u*(1+p.a*1.6),p.r*u*(1+p.a*1.6),'#fff');g.globalAlpha=1}
  if(pal.y.x>-.98)drawPal(L,f);drawMe(L,f);drawTube(f);
  if(S.src!=='none'&&cur.on>.5)for(const s of[-1,1])if(me['h'+s])ell(me['h'+s][0],me['h'+s][1],13*u,12*u,C.cream),g.lineWidth=5*u,g.strokeStyle=C.ink,g.stroke();
- for(const p of pops){if(p.a<=0)continue;if(p.s==='heart'){const q=(10+Math.min(1,p.a*6)*9)*u;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(1-p.a)*2.4);g.beginPath();g.moveTo(0,q);g.bezierCurveTo(-q*2,-q*.3,-q*.9,-q*1.5,0,-q*.45);g.bezierCurveTo(q*.9,-q*1.5,q*2,-q*.3,0,q);g.lineWidth=5*u;g.lineJoin='round';g.strokeStyle=C.ink;g.stroke();g.fillStyle=p.c;g.fill();g.restore();continue}const s=Math.min(1,p.a*7)*(p.big?52:p.s==='z'?26+p.a*20:25)*u;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(1-p.a)*2.4);g.font=`400 ${Math.max(1,s)}px Bagel`;g.textAlign='center';g.lineWidth=8*u;g.lineJoin='round';g.strokeStyle=C.ink;if(p.s!=='z')g.strokeText(p.s,0,0);g.fillStyle=p.c;g.fillText(p.s,0,0);g.restore()}
+ for(const p of pops){if(p.a<=0)continue;if(p.s==='heart'){const q=(10+Math.min(1,p.a*6)*9)*u;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(1-p.a)*2.4);g.beginPath();g.moveTo(0,q);g.bezierCurveTo(-q*2,-q*.3,-q*.9,-q*1.5,0,-q*.45);g.bezierCurveTo(q*.9,-q*1.5,q*2,-q*.3,0,q);g.lineWidth=5*u;g.lineJoin='round';g.strokeStyle=C.ink;g.stroke();g.fillStyle=p.c;g.fill();g.restore();continue}const s=Math.min(1,p.a*7)*(p.z?p.z:p.big?52:p.s==='z'?26+p.a*20:25)*u;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(1-p.a)*2.4);g.font=`400 ${Math.max(1,s)}px Bagel`;g.textAlign='center';g.lineWidth=8*u;g.lineJoin='round';g.strokeStyle=C.ink;if(p.s!=='z')g.strokeText(p.s,0,0);g.fillStyle=p.c;g.fillText(p.s,0,0);g.restore()}
  const wt=S.known===false&&S.src!=='none'?Math.round(S.pct)+'%':(S.dir<0&&cur.w>.05?'-':'')+cur.w.toFixed(1)+' W';if(wt!==watt)$('watts').textContent=watt=wt;
  if(!still.matches)requestAnimationFrame(frame)}
 
