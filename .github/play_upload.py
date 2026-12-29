@@ -58,6 +58,16 @@ def call(method, path, body=None, content_type="application/json"):
 edit = call("POST", f"{APP}/edits", {})["id"]
 print("PLAY access works")
 if os.environ.get("MODE") == "check":
+    for track in call("GET", f"{APP}/edits/{edit}/tracks").get("tracks", []):
+        print("PLAY track", track["track"], [(r.get("status"), r.get("versionCodes")) for r in track.get("releases", [])])
+    details = call("GET", f"{APP}/edits/{edit}/details")
+    print("PLAY details: email", bool(details.get("contactEmail")), "language", details.get("defaultLanguage"))
+    for page in call("GET", f"{APP}/edits/{edit}/listings").get("listings", []):
+        language = page["language"]
+        print("PLAY listing", language, {k: len(page.get(k, "")) for k in ("title", "shortDescription", "fullDescription")})
+        for kind in ("icon", "featureGraphic", "phoneScreenshots", "sevenInchScreenshots", "tenInchScreenshots"):
+            images = call("GET", f"{APP}/edits/{edit}/listings/{language}/{kind}").get("images", [])
+            print("PLAY images", kind, len(images))
     call("DELETE", f"{APP}/edits/{edit}")
     sys.exit()
 
