@@ -48,5 +48,7 @@ android {
 
 dependencies {
     playImplementation 'com.android.billingclient:billing:9.2.1'
+    // Lines up the Kotlin runtime versions that the billing library pulls in; ours is all Java.
+    playImplementation platform('org.jetbrains.kotlin:kotlin-bom:2.1.0')
     testImplementation 'junit:junit:4.13.2'
 }
