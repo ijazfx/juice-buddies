@@ -94,7 +94,7 @@ if os.environ.get("MODE") == "prepare":
             call("POST", f"/upload{APP}/edits/{edit}/listings/{language}/{kind}?uploadType=media",
                  stored(name), "image/png")
     call("POST", f"{APP}/edits/{edit}:commit", {})
-    print("PLAY listing saved for", language, "with", len(shots), "screenshots, not sent for review")
+    print("PLAY listing saved for", language, "with", len(shots), "screenshots")
 
     edit = call("POST", f"{APP}/edits", {})["id"]
     track = f"{APP}/edits/{edit}/tracks/production"
