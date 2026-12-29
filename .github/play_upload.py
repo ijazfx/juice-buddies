@@ -93,7 +93,7 @@ if os.environ.get("MODE") == "prepare":
         for name in names:
             call("POST", f"/upload{APP}/edits/{edit}/listings/{language}/{kind}?uploadType=media",
                  stored(name), "image/png")
-    call("POST", f"{APP}/edits/{edit}:commit?changesNotSentForReview=true", {})
+    call("POST", f"{APP}/edits/{edit}:commit", {})
     print("PLAY listing saved for", language, "with", len(shots), "screenshots, not sent for review")
 
     edit = call("POST", f"{APP}/edits", {})["id"]
@@ -104,7 +104,7 @@ if os.environ.get("MODE") == "prepare":
     call("PUT", track, {"track": "production", "releases": [{
         "versionCodes": [version], "status": "draft",
         "releaseNotes": [{"language": language, "text": stored("notes.txt").decode().strip()}]}]})
-    call("POST", f"{APP}/edits/{edit}:commit?changesNotSentForReview=true", {})
+    call("POST", f"{APP}/edits/{edit}:commit", {})
     print(f"PLAY production draft saved, version {version}; a person has to submit it")
     sys.exit()
 
