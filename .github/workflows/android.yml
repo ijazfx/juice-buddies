@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    paths-ignore: ["**.md", ".github/play*", ".github/workflows/play.yml"]
+    paths-ignore: ["**.md", ".github/play*", ".github/workflows/play*.yml", ".github/record_demo.sh"]
   workflow_dispatch:
 
 permissions:

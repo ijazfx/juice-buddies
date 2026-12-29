@@ -1,0 +1,25 @@
+name: Record demo video
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download --pattern juice-buddies.apk -O app.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: .github/record_demo.sh
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create demo-draft-${{ github.run_number }} demo.mp4 --draft --title "Demo recording" --notes "Raw recording for Play Console."
