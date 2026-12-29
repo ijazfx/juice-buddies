@@ -22,12 +22,6 @@ jobs:
       - name: Download the signed bundle
         env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ inputs.tag }}' }
         run: gh release download "$TAG" --pattern juice-buddies-play.aab
-      - id: auth
-        uses: google-github-actions/auth@v3
-        with:
-          credentials_json: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}'
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
-          create_credentials_file: false
-      - env: { TOKEN: '${{ steps.auth.outputs.access_token }}', MODE: '${{ inputs.mode }}' }
+      - run: pip install -q "google-auth[requests]==2.*"
+      - env: { PLAY_KEY: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}', MODE: '${{ inputs.mode }}' }
         run: python3 .github/play_upload.py juice-buddies-play.aab

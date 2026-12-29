@@ -5,15 +5,41 @@ import sys
 import urllib.error
 import urllib.request
 
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport.requests import Request
+from google.oauth2 import service_account
+
 PACKAGE = "com.trigsoft.juicebuddies"
 HOST = os.environ.get("PLAY_HOST", "https://androidpublisher.googleapis.com")
 APP = f"/androidpublisher/v3/applications/{PACKAGE}"
 
 
+def sign_in():
+    """Never prints the key: a bad paste is reported by what is wrong with it."""
+    text = os.environ.get("PLAY_KEY", "").strip()
+    if not text:
+        sys.exit("PLAY KEY missing: the secret PLAY_SERVICE_ACCOUNT_JSON is not set")
+    try:
+        info = json.loads(text)
+        credentials = service_account.Credentials.from_service_account_info(
+            info, scopes=["https://www.googleapis.com/auth/androidpublisher"])
+    except ValueError:
+        sys.exit("PLAY KEY unreadable: the secret must be the whole JSON file, from { to }")
+    try:
+        credentials.refresh(Request())
+    except GoogleAuthError as error:
+        sys.exit(f"PLAY KEY rejected by Google: {type(error).__name__} {str(error.args[0])[:200]}")
+    print("PLAY signed in as", info.get("client_email"))
+    return credentials.token
+
+
+TOKEN = sign_in()
+
+
 def call(method, path, body=None, content_type="application/json"):
     data = json.dumps(body).encode() if isinstance(body, dict) else body
     request = urllib.request.Request(HOST + path, data=data, method=method, headers={
-        "Authorization": "Bearer " + os.environ["TOKEN"], "Content-Type": content_type})
+        "Authorization": "Bearer " + TOKEN, "Content-Type": content_type})
     try:
         with urllib.request.urlopen(request, timeout=120) as response:
             text = response.read()
