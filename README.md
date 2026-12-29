@@ -8,6 +8,9 @@ when the battery is hot and shivers when it is cold.
 - `Reading`, `PowerMeter`: battery and USB state to source, direction and watts. No permission needed.
 - `WatchService`: notices a cable and opens the screen, once "Display over other apps" is on.
 
+Two versions are built: `play` adds an optional tip through Google Play (`TipJar`, product `tip_1`); `open` is the same app
+without tips or internet access, for everywhere else.
+
 **Install:** Releases, newest `juice-buddies.apk`.
 
 **Limits:** current is measured at the battery, not the port. Android does not let apps change the USB power
