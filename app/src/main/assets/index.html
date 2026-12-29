@@ -37,7 +37,7 @@ footer{position:fixed;left:16px;right:16px;bottom:calc(14px + var(--b));max-widt
 #lever:disabled{opacity:.45}
 #row{display:flex;gap:10px}#row #lever{flex:1}
 #tip{flex:none;min-width:72px;height:72px;padding:0 13px;border:0;border-radius:36px;background:#fff6df;color:var(--ink);font:400 19px/1.1 Bagel,sans-serif;cursor:pointer;display:none}
-#tip.on{display:block}#tip i{display:block;font:700 13px/1.2 Figtree,system-ui,sans-serif;white-space:nowrap}
+#tip.on{display:block}#tip svg{display:none;width:42px;height:42px;margin:auto}#tip.love{padding:0;width:72px}#tip.love svg{display:block}#tip.love span{display:none}#tip i{display:block;font:700 13px/1.2 Figtree,system-ui,sans-serif;white-space:nowrap}
 #demo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 #demo button{height:44px;padding:0;border:0;border-radius:22px;background:#0003;color:#fff;font:600 14px Figtree,system-ui,sans-serif;cursor:pointer}
 #demo button[aria-pressed=true]{background:#fff;color:var(--ink)}
@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 <header><h1 id="state">Waiting for a cable</h1><span id="watts">0.0 W</span><p id="line">72% in the tank</p><div id="temp" role="img"><span><b id="deg">30°C</b><i id="feel">Comfy</i></span><svg viewBox="0 0 22 52" aria-hidden="true"><path d="M6 8a5 5 0 0 1 10 0v25a9 9 0 1 1-10 0z" fill="#fff" stroke="#121a33" stroke-width="3"/><circle cx="11" cy="41" r="5.500" id="bulb"/><rect id="merc" x="9" width="4" rx="2"/></svg></div></header>
 <footer>
-<div id="row"><button id="lever" role="switch" aria-checked="false" aria-label="Give charge away"><i id="knob"></i><span class="a">Fill me up</span><span class="b">Feed them</span></button><button id="tip">Tip<i id="price"></i></button></div>
+<div id="row"><button id="lever" role="switch" aria-checked="false" aria-label="Give charge away"><i id="knob"></i><span class="a">Fill me up</span><span class="b">Feed them</span></button><button id="tip"><span>Tip<i id="price"></i></span><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 36C-3 20 5 5 14 6c4 0 6 3 7 6 1-3 3-6 7-6 9-1 17 14-7 30z" fill="#ff5d7a" stroke="#121a33" stroke-width="3.500" stroke-linejoin="round"/></svg></button></div>
 <div id="demo"><p>Preview with made-up readings. Try them all:</p><button id="d1" data-s="charger">Charger</button><button id="d2" data-s="phone">Phone</button><button id="d3" data-s="none">Unplug</button><button id="d4" data-t="46">Hot</button><button id="d5" data-t="4">Cold</button></div>
 </footer>
 <section id="ask" class="card" aria-labelledby="askh"><h2 id="askh">Android holds this switch</h2><p id="askp"></p><div><button id="no">Never mind</button><button id="go">Show me</button></div></section>
@@ -102,7 +102,7 @@ function heat(){const T=S.t,k=T>0||T<0,e=Math.max(0,Math.min(1,T/50)),c=T>=45?'#
 function text(){if(nope>0)return;const h=S.mins>=60?Math.floor(S.mins/60)+' h '+Math.round(S.mins%60)+' min':Math.round(S.mins)+' min';
  $('state').textContent=S.src==='none'?'Fast asleep, nothing plugged in':S.dir>0?(S.pct>=100?'Full to the brim':S.src==='charger'?'Guzzling from the charger':'Sipping from the other device'):S.dir<0?'Being slurped by the other device':S.t>=45?'Plugged in, cooling down first':'Plugged in, but taking a break';
  $('line').textContent=S.src==='none'?Math.round(S.pct)+'% in the tank':S.known===false?'This phone keeps its watts secret':S.v.toFixed(2)+' V, '+(S.w/S.v).toFixed(2)+' A '+(S.dir<0?'leaving':'at')+' the battery'+(S.dir>0&&S.pct<100&&S.mins>0?', full in '+h:'')}
-function thanks(){me.joy=5;me.sq.kick(15);me.wave.kick(12);const L=place();pop(L.m.x,L.m.y-150*u,'THANK YOU!',C.juice,1);pops[pops.length-1].r=-.06;
+function thanks(word){me.joy=5;me.sq.kick(15);me.wave.kick(12);const L=place();pop(L.m.x,L.m.y-150*u,word||'THANK YOU!',C.juice,1);pops[pops.length-1].r=-.06;
  for(let i=0;i<14;i++)pops.push({x:L.m.x+(Math.random()-.5)*190*u,y:L.m.y+(Math.random()-.5)*150*u,s:'heart',c:i%3?'#ff5d7a':'#ffb3c1',a:-i*.07,big:0,vx:(Math.random()-.5)*70,r:(Math.random()-.5)*.7});if(still.matches)frame(0)}
 function pop(x,y,s,c,big){pops.push({x,y,s,c,a:0,big,vx:(Math.random()-.5)*40,r:(Math.random()-.5)*.5})}
 
@@ -230,10 +230,14 @@ if(app){$('go').remove();$('no').textContent='Got it';$('no').parentNode.style.g
 // ---- made-up readings for the preview; the app calls juice() with real ones
 window.juiceSetup=(on,store)=>{$('sideload').style.display=store?'none':'';$('setup').classList.toggle('on',on)};$('later').onclick=()=>{juiceSetup(false);app&&app.later()};$('allow').onclick=()=>{juiceSetup(false);app&&app.allowPopup()};
 // The tip button exists only once the store has told us the real price.
-window.juiceTip=price=>{$('price').textContent=price||'';$('tip').classList.toggle('on',!!price);$('tip').setAttribute('aria-label','Tip the makers '+price)};
-window.juiceThanks=thanks;$('tip').onclick=()=>app?app.tip():thanks();
+window.juiceTip=price=>{$('price').textContent=price||'';$('tip').classList.remove('love');$('tip').classList.toggle('on',!!price);$('tip').setAttribute('aria-label','Tip the makers '+price)};
+// After a tip the button is a heart for a while: it replays the thanks and asks for nothing.
+window.juiceTipped=()=>{$('tip').classList.add('on','love');$('tip').setAttribute('aria-label','You tipped. Tap for a thank you')};
+window.juiceThanks=()=>thanks();
+$('tip').onclick=()=>{if($('tip').classList.contains('love'))thanks(['YOU ROCK!','SO KIND!','LOVE YOU!'][Math.random()*3|0]);else if(app)app.tip();else{juiceTipped();thanks()}};
 window.juiceInsets=(a,b,l=0,q=0)=>{it=a;ib=b;ir=q;const y=document.documentElement.style;y.setProperty('--t',a+'px');y.setProperty('--b',b+'px');y.setProperty('--l',l+'px');size()};
-window.juice=n=>{if(n.dir&&n.dir!==S.dir)$('ask').classList.remove('on');set(n)};
+const shown=()=>{B.style.visibility=''};if(app)B.style.visibility='hidden';
+window.juice=n=>{if(B.style.visibility)Promise.race([document.fonts.load('40px Bagel'),new Promise(k=>setTimeout(k,800))]).then(shown,shown);if(n.dir&&n.dir!==S.dir)$('ask').classList.remove('on');set(n)};
 function demo(src,dir=1){pal.was=src==='none'?S.src:src;set(src==='none'?{src,dir:0,w:0}:src==='charger'?{src,dir:1,w:27,v:4.21}:{src,dir,w:4.6,v:dir>0?4.05:3.86})}
 if(app)$('demo').remove();else{juiceTip('$0.99');
  for(const b of document.querySelectorAll('#demo button'))b.onclick=()=>b.dataset.s?demo(b.dataset.s):set({t:Math.abs(b.dataset.t-S.t)<3?30:+b.dataset.t});

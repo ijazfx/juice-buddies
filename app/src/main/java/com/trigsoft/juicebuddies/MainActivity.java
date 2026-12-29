@@ -34,6 +34,7 @@ import java.util.Locale;
 /** Hosts the animated page from assets and feeds it a reading every second. */
 public final class MainActivity extends Activity implements TipListener {
     private static final String KEY_ASKED = "asked";
+    private static final String KEY_TIPPED_AT = "tippedAt";
     private static final long LIT_MILLIS = 3 * 60_000;
     private static final long TIPS_DELAY_MILLIS = 1500;
 
@@ -71,6 +72,7 @@ public final class MainActivity extends Activity implements TipListener {
                 ready = true;
                 sendInsets();
                 offerPopup();
+                showTip();
                 update();
                 handler.postDelayed(openTips, TIPS_DELAY_MILLIS);
             }
@@ -94,6 +96,7 @@ public final class MainActivity extends Activity implements TipListener {
         if (web == null) return;
         web.onResume();
         if (tips != null) tips.refresh();
+        showTip();
         litUntil = SystemClock.elapsedRealtime() + LIT_MILLIS;
         if (Settings.canDrawOverlays(this)) {
             WatchService.start(this);
@@ -129,6 +132,8 @@ public final class MainActivity extends Activity implements TipListener {
 
     @Override
     public void onTipped() {
+        getPreferences(MODE_PRIVATE).edit().putLong(KEY_TIPPED_AT, System.currentTimeMillis()).apply();
+        showTip();
         if (ready) web.evaluateJavascript("juiceThanks()", null);
     }
 
@@ -138,7 +143,12 @@ public final class MainActivity extends Activity implements TipListener {
     }
 
     private void showTip() {
-        if (ready && tipPrice != null) web.evaluateJavascript("juiceTip(" + JSONObject.quote(tipPrice) + ")", null);
+        if (!ready) return;
+        if (Heart.isShown(getPreferences(MODE_PRIVATE).getLong(KEY_TIPPED_AT, 0), System.currentTimeMillis())) {
+            web.evaluateJavascript("juiceTipped()", null);
+        } else if (tipPrice != null) {
+            web.evaluateJavascript("juiceTip(" + JSONObject.quote(tipPrice) + ")", null);
+        }
     }
 
     /** Contacts the store only once the screen is up, so that it never slows the opening. */
