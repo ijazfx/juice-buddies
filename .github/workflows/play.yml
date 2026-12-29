@@ -4,8 +4,8 @@ on:
     inputs:
       mode:
         type: choice
-        description: check only tests access; upload creates a draft; release rolls it out to internal testers
-        options: [check, upload, release]
+        description: check only tests access; upload creates a draft; release rolls it out to internal testers; prepare fills the listing and drafts production
+        options: [check, upload, release, prepare]
         default: check
       tag:
         description: Release to send, such as juice-23

@@ -1,5 +1,6 @@
 """Sends releases to Google Play's internal testing track, and never to the public.
 
+MODE=prepare fills in the store listing and saves a production release as a draft; a person has to submit it.
 MODE=check only tests access, upload creates a draft, release rolls an uploaded version out to internal testers."""
 import json
 import os
@@ -69,6 +70,42 @@ if os.environ.get("MODE") == "check":
             images = call("GET", f"{APP}/edits/{edit}/listings/{language}/{kind}").get("images", [])
             print("PLAY images", kind, len(images))
     call("DELETE", f"{APP}/edits/{edit}")
+    sys.exit()
+
+if os.environ.get("MODE") == "prepare":
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "play-store")
+
+    def stored(name):
+        with open(os.path.join(folder, name), "rb") as content:
+            return content.read()
+
+    page = json.loads(stored("listing.json"))
+    for key, most in (("title", 30), ("shortDescription", 80), ("fullDescription", 4000)):
+        if len(page[key]) > most:
+            sys.exit(f"PLAY {key} is {len(page[key])} characters; Google allows {most}")
+    language = call("GET", f"{APP}/edits/{edit}/details").get("defaultLanguage") or "en-US"
+    call("PATCH", f"{APP}/edits/{edit}/details", {"contactEmail": "dev@trigsoft.com"})
+    call("PUT", f"{APP}/edits/{edit}/listings/{language}", {"language": language, **page})
+    shots = sorted(name for name in os.listdir(folder) if name.startswith("screenshot-"))
+    for kind, names in (("icon", ["icon-512.png"]), ("featureGraphic", ["feature-1024x500.png"]),
+                        ("phoneScreenshots", shots)):
+        call("DELETE", f"{APP}/edits/{edit}/listings/{language}/{kind}")
+        for name in names:
+            call("POST", f"/upload{APP}/edits/{edit}/listings/{language}/{kind}?uploadType=media",
+                 stored(name), "image/png")
+    call("POST", f"{APP}/edits/{edit}:commit?changesNotSentForReview=true", {})
+    print("PLAY listing saved for", language, "with", len(shots), "screenshots, not sent for review")
+
+    edit = call("POST", f"{APP}/edits", {})["id"]
+    track = f"{APP}/edits/{edit}/tracks/production"
+    if any(release["status"] != "draft" for release in call("GET", track).get("releases", [])):
+        sys.exit("PLAY production already has a release that is not a draft; nothing changed there")
+    version = os.environ["TAG"].rsplit("-", 1)[1]
+    call("PUT", track, {"track": "production", "releases": [{
+        "versionCodes": [version], "status": "draft",
+        "releaseNotes": [{"language": language, "text": stored("notes.txt").decode().strip()}]}]})
+    call("POST", f"{APP}/edits/{edit}:commit?changesNotSentForReview=true", {})
+    print(f"PLAY production draft saved, version {version}; a person has to submit it")
     sys.exit()
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "play-notes.txt"), encoding="utf-8") as file:
