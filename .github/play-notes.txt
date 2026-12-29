@@ -1,0 +1,7 @@
+Your buddy now says thank you properly.
+
+- Leave a tip and the Tip button turns into a little heart for 30 days
+- Tap the heart for a cheer
+- The app opens straight to your real battery reading
+
+Please try: plug in a charger from the home screen, connect two phones with a USB-C cable, and tell us if anything looks odd.

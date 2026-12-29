@@ -1,4 +1,6 @@
-"""Sends a signed bundle to Google Play's internal testing track as a draft. MODE=check only tests access."""
+"""Sends releases to Google Play's internal testing track, and never to the public.
+
+MODE=check only tests access, upload creates a draft, release rolls an uploaded version out to internal testers."""
 import json
 import os
 import sys
@@ -59,11 +61,31 @@ if os.environ.get("MODE") == "check":
     call("DELETE", f"{APP}/edits/{edit}")
     sys.exit()
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "play-notes.txt"), encoding="utf-8") as file:
+    text = file.read().strip()
+if len(text) > 500:
+    sys.exit(f"PLAY notes are {len(text)} characters; Google allows 500")
+NOTES = [{"language": "en-US", "text": text}]
+TRACK = f"{APP}/edits/{edit}/tracks/internal"
+
+if os.environ.get("MODE") == "release":
+    version = os.environ["TAG"].rsplit("-", 1)[1]
+    known = {code: release["status"] for release in call("GET", TRACK).get("releases", [])
+             for code in release.get("versionCodes", [])}
+    print("PLAY internal testing before:", known)
+    if version not in known:
+        sys.exit(f"PLAY version {version} is not on internal testing; upload it first")
+    call("PUT", TRACK, {"track": "internal", "releases": [
+        {"versionCodes": [version], "status": "completed", "releaseNotes": NOTES}]})
+    call("POST", f"{APP}/edits/{edit}:commit", {})
+    print(f"PLAY version {version} rolled out to internal testers")
+    sys.exit()
+
 with open(sys.argv[1], "rb") as bundle:
     uploaded = call("POST", f"/upload{APP}/edits/{edit}/bundles?uploadType=media",
                     bundle.read(), "application/octet-stream")
 version = uploaded["versionCode"]
-call("PUT", f"{APP}/edits/{edit}/tracks/internal", {
-    "track": "internal", "releases": [{"versionCodes": [str(version)], "status": "draft"}]})
+call("PUT", TRACK, {
+    "track": "internal", "releases": [{"versionCodes": [str(version)], "status": "draft", "releaseNotes": NOTES}]})
 call("POST", f"{APP}/edits/{edit}:commit", {})
 print(f"PLAY draft created on internal testing, version {version}")

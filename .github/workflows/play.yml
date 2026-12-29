@@ -4,8 +4,8 @@ on:
     inputs:
       mode:
         type: choice
-        description: check only tests access; upload creates a draft release
-        options: [check, upload]
+        description: check only tests access; upload creates a draft; release rolls it out to internal testers
+        options: [check, upload, release]
         default: check
       tag:
         description: Release to send, such as juice-23
@@ -23,5 +23,5 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ inputs.tag }}' }
         run: gh release download "$TAG" --pattern juice-buddies-play.aab
       - run: pip install -q "google-auth[requests]==2.*"
-      - env: { PLAY_KEY: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}', MODE: '${{ inputs.mode }}' }
+      - env: { PLAY_KEY: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}', MODE: '${{ inputs.mode }}', TAG: '${{ inputs.tag }}' }
         run: python3 .github/play_upload.py juice-buddies-play.aab
