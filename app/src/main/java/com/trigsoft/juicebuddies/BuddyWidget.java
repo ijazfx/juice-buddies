@@ -28,11 +28,11 @@ public final class BuddyWidget extends AppWidgetProvider {
     static void refresh(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         if (manager == null) return; // a device without widgets
-        ComponentName widget = new ComponentName(context, BuddyWidget.class);
-        if (manager.getAppWidgetIds(widget).length == 0) return;
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, BuddyWidget.class));
+        if (ids == null || ids.length == 0) return;
         Reading reading = new PowerMeter(context).read();
         try {
-            manager.updateAppWidget(widget, views(context, new Mood(reading.percent, reading.direction)));
+            manager.updateAppWidget(ids, views(context, new Mood(reading.percent, reading.direction)));
         } catch (RuntimeException e) { // a launcher problem must not take the app down
             Log.w("JuiceBuddies", "Cannot refresh the widget", e);
         }

@@ -39,7 +39,12 @@ android {
             signingConfig signingConfigs.debug // the sideload key; Play uploads are signed separately
         }
     }
-    testOptions { unitTests { includeAndroidResources = true } } // for the widget pictures
+    testOptions {
+        unitTests {
+            includeAndroidResources = true // for the widget pictures
+            all { testLogging { exceptionFormat 'full' } }
+        }
+    }
     lint { warningsAsErrors false; abortOnError true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
