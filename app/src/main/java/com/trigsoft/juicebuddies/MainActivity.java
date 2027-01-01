@@ -48,6 +48,7 @@ public final class MainActivity extends Activity implements TipListener {
     private boolean ready;
     private long litUntil;
     private String insetScript;
+    private Mood shown;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"}) // bundled page only, no internet permission
     @Override
@@ -204,6 +205,11 @@ public final class MainActivity extends Activity implements TipListener {
         if (ready) {
             Reading reading = meter.read();
             web.evaluateJavascript("juice(" + reading.toJson() + ")", null);
+            Mood mood = new Mood(reading.percent, reading.direction);
+            if (!mood.looksLike(shown)) { // keep the home screen in step while the app is open
+                shown = mood;
+                BuddyWidget.refresh(this);
+            }
             // Stay lit for a while to be watched, then let the screen sleep as usual.
             boolean watching = reading.direction > 0 && SystemClock.elapsedRealtime() < litUntil;
             if (watching) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

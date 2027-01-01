@@ -21,6 +21,9 @@ jobs:
         run: if [ -n "$KEYSTORE" ]; then echo "$KEYSTORE" | base64 -d > app/sideload.keystore; fi
       - run: gradle --no-daemon testPlayReleaseUnitTest lintPlayRelease lintOpenRelease assembleRelease bundlePlayRelease
         env: { SIDELOAD_PASSWORD: '${{ secrets.SIDELOAD_PASSWORD }}' }
+      - name: Print the widget pictures to the log
+        if: always()
+        run: for f in app/build/widget/*.png; do echo "WIDGET $(basename $f) $(base64 -w0 $f)"; done
       - run: cp app/build/outputs/apk/play/release/app-play-release.apk play.apk && cp app/build/outputs/apk/open/release/app-open-release.apk open.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: '*.apk' }

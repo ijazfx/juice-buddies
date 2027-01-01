@@ -1,4 +1,7 @@
 <resources><string name="app_name">Juice buddies</string>
     <string name="webview_missing">Juice buddies needs Android System WebView. Please turn it on or update it in the Play Store, then open the app again.</string>
     <string name="tip_pending">Thank you! Your tip will arrive once the payment clears.</string>
+    <string name="widget_description">Your buddy and battery level on the home screen</string>
+    <string name="widget_level">Battery %1$d%%</string>
+    <string name="widget_level_charging">Battery %1$d%%, charging</string>
 </resources>

@@ -39,6 +39,7 @@ android {
             signingConfig signingConfigs.debug // the sideload key; Play uploads are signed separately
         }
     }
+    testOptions { unitTests { includeAndroidResources = true } } // for the widget pictures
     lint { warningsAsErrors false; abortOnError true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -51,4 +52,5 @@ dependencies {
     // Lines up the Kotlin runtime versions that the billing library pulls in; ours is all Java.
     playImplementation platform('org.jetbrains.kotlin:kotlin-bom:2.1.0')
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }
