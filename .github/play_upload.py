@@ -79,6 +79,9 @@ if os.environ.get("MODE") == "prepare":
         with open(os.path.join(folder, name), "rb") as content:
             return content.read()
 
+    production = call("GET", f"{APP}/edits/{edit}/tracks/production").get("releases", [])
+    if any(release["status"] != "draft" for release in production):
+        sys.exit("PLAY production already has a release that is not a draft; nothing changed")
     page = json.loads(stored("listing.json"))
     for key, most in (("title", 30), ("shortDescription", 80), ("fullDescription", 4000)):
         if len(page[key]) > most:
@@ -98,8 +101,6 @@ if os.environ.get("MODE") == "prepare":
 
     edit = call("POST", f"{APP}/edits", {})["id"]
     track = f"{APP}/edits/{edit}/tracks/production"
-    if any(release["status"] != "draft" for release in call("GET", track).get("releases", [])):
-        sys.exit("PLAY production already has a release that is not a draft; nothing changed there")
     version = os.environ["TAG"].rsplit("-", 1)[1]
     call("PUT", track, {"track": "production", "releases": [{
         "versionCodes": [version], "status": "draft",

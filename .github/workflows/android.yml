@@ -95,4 +95,4 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: >
           gh release create "juice-${{ github.run_number }}" juice-buddies*
-          --target "$GITHUB_SHA" --title "Juice buddies ${{ github.run_number }}" --notes "Open juice-buddies.apk on your phone to install."
+          --target "$GITHUB_SHA" --title "Juice Buddies ${{ github.run_number }}" --notes "Open juice-buddies.apk on your phone to install."

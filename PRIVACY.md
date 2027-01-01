@@ -1,8 +1,8 @@
-# Juice buddies privacy policy
+# Juice Buddies privacy policy
 
 Last updated 29 December 2026. Published by trigsoft.ai.
 
-Juice buddies does not collect, store or share any personal information.
+Juice Buddies does not collect, store or share any personal information.
 
 **What the app reads.** To draw the animation, the app reads your battery level, charging state, voltage, current and temperature, and whether a USB device is connected. These readings are used on your phone, on screen, and are not kept as a history or sent anywhere.
 

@@ -38,7 +38,7 @@ mark turn_on; adb shell input tap 720 2140; sleep 3
 mark allow_notifications; tap permission_allow_button || tap "Allow"; sleep 4
 mark overlay
 if find_ui "Allow display over" >/dev/null; then :; else
-  for i in 1 2 3 4; do tap "Juice buddies" && break; adb shell input swipe 540 1900 540 900 300; sleep 1; done; sleep 2
+  for i in 1 2 3 4; do tap "Juice Buddies" && break; adb shell input swipe 540 1900 540 900 300; sleep 1; done; sleep 2
 fi
 tap "Allow display over"; sleep 3
 adb shell input keyevent BACK; sleep 1

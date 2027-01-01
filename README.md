@@ -1,4 +1,4 @@
-# Juice buddies
+# Juice Buddies
 
 An Android charging screen. Your phone is a jar creature sharing one straw with whatever is plugged in:
 juice flows in when charging and out when another device drains it, faster with more watts. It fans itself
